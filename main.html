@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VIBECODE — Prompt-Driven Software, Never Reviewed</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --color-obsidian: #09090b;
+      --color-obsidian-2: #111114;
+      --color-obsidian-3: #18181c;
+      --color-ivory: #f5f2ea;
+      --color-mute: #a19d94;
+      --color-gold: #d4af77;
+      --color-gold-light: #f1ddb0;
+      --color-gold-dark: #8c6d3f;
+      --color-white: #ffffff;
+      --color-black: #000000;
+
+      --ease-lux: cubic-bezier(.22, 1, .36, 1);
+      --ease-out: cubic-bezier(0, 0, .2, 1);
+      --ease-in-out: cubic-bezier(.4, 0, .2, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      background: var(--color-obsidian);
+      color: var(--color-ivory);
+      color-scheme: dark;
+      -webkit-font-smoothing: antialiased;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100dvh;
+      font-family: 'Inter', sans-serif;
+      font-size: 1.125rem;
+      line-height: 1.625;
+      overflow-x: clip;
+      background-color: var(--color-obsidian);
+    }
+
+    ::selection { background: var(--color-gold); color: var(--color-obsidian); }
+    :focus-visible { outline: 2px solid var(--color-gold-light); outline-offset: 3px; border-radius: 4px; }
+
+    .skip-link {
+      position: absolute; left: -9999px; top: 1rem; z-index: 300;
+      background: var(--color-gold); color: var(--color-obsidian);
+      padding: .5rem 1rem; font-family: 'JetBrains Mono', monospace; font-size: .75rem;
+    }
+    .skip-link:focus { left: 1rem; }
+
+    .display {
+      font-family: 'Anton', 'Arial Narrow', Impact, sans-serif;
+      text-transform: uppercase;
+      letter-spacing: -.01em;
+      line-height: .86;
+    }
+    .eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .75rem;
+      letter-spacing: .28em;
+      text-transform: uppercase;
+      color: var(--color-gold);
+    }
+    .micro {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .7rem;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+
+    .glass {
+      position: relative;
+      overflow: hidden;
+      border-radius: 1.25rem;
+      border: 1px solid #ffffff14;
+      background: linear-gradient(160deg, #ffffff0f, #ffffff04);
+      -webkit-backdrop-filter: blur(14px) saturate(120%);
+      backdrop-filter: blur(14px) saturate(120%);
+      box-shadow: 0 20px 50px -20px #00000080;
+      transition: transform 700ms var(--ease-lux), box-shadow 700ms var(--ease-lux);
+    }
+    .glass::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      padding: 1px;
+      border-radius: inherit;
+      pointer-events: none;
+      background: linear-gradient(140deg, #f1ddb08c, #d4af7714 40%, #8c6d3f59);
+      -webkit-mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+      -webkit-mask-position: 0 0, 0 0;
+      -webkit-mask-size: auto, auto;
+      -webkit-mask-repeat: repeat, repeat;
+      -webkit-mask-clip: content-box, border-box;
+      -webkit-mask-origin: content-box, border-box;
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+    }
+    .glass:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 40px 120px -30px #000000cc, inset 0 0 0 1px #d4af7773;
+    }
+
+    .glow-gold { position: relative; isolation: isolate; }
+    .glow-gold::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 700ms var(--ease-lux);
+      background-image:
+        radial-gradient(60% 50% at 20% 10%, #d4af7729, transparent 70%),
+        radial-gradient(40% 40% at 85% 30%, #f1ddb014, transparent 70%),
+        radial-gradient(50% 60% at 50% 110%, #8c6d3f2e, transparent 70%);
+    }
+    .glow-gold.always-glow::after,
+    .glow-gold:hover::after { opacity: 1; }
+
+    .bg-grain { position: relative; }
+    .bg-grain::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      pointer-events: none;
+      opacity: .07;
+      mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    }
+
+    .hairline {
+      height: 1px;
+      width: 100%;
+      background: linear-gradient(90deg, transparent, #d4af7780, transparent);
+    }
+
+    .btn-primary {
+      display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+      background: var(--color-gold);
+      color: var(--color-obsidian);
+      border: none;
+      border-radius: 9999px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .75rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: .18em;
+      padding: .875rem 1.75rem;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: 0 10px 40px -10px #d4af7799;
+      transition: background 300ms var(--ease-lux), transform 300ms var(--ease-lux);
+    }
+    .btn-primary:hover {
+      background: var(--color-gold-light);
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+      background: transparent;
+      color: var(--color-ivory);
+      border: 1px solid rgba(212, 175, 119, .4);
+      border-radius: 9999px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .75rem;
+      text-transform: uppercase;
+      letter-spacing: .18em;
+      padding: .875rem 1.75rem;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 300ms var(--ease-lux), color 300ms var(--ease-lux), transform 300ms var(--ease-lux);
+    }
+    .btn-secondary:hover {
+      background: rgba(212, 175, 119, .1);
+      color: var(--color-gold-light);
+      transform: translateY(-2px);
+    }
+
+    .link-arrow {
+      display: inline-flex; align-items: center; gap: .5rem;
+      background: none; border: none; padding: 0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .75rem;
+      text-transform: uppercase;
+      letter-spacing: .18em;
+      color: var(--color-gold);
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .link-arrow span { transition: transform 300ms var(--ease-lux); display: inline-block; }
+    .link-arrow:hover span { transform: translateX(4px); }
+
+    .cursor-ring {
+      position: fixed; left: 0; top: 0; z-index: 200;
+      pointer-events: none; border-radius: 9999px;
+      border: 1px solid rgba(212, 175, 119, 0.7);
+      mix-blend-mode: difference;
+      will-change: transform, width, height, opacity, background;
+    }
+
+    .site-header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+      height: 72px;
+      padding: 0 clamp(1.25rem, 4vw, 3rem);
+      display: flex; align-items: center; justify-content: space-between;
+      background: linear-gradient(to bottom, rgba(9,9,11,.92), rgba(9,9,11,.6) 60%, transparent);
+    }
+    .logo {
+      font-family: 'Anton', sans-serif;
+      font-size: 1.5rem;
+      letter-spacing: -.01em;
+      text-decoration: none;
+      color: var(--color-ivory);
+    }
+    .logo span { color: var(--color-gold); }
+    .menu-btn {
+      background: rgba(9,9,11,.5);
+      color: var(--color-ivory);
+      border: 1px solid rgba(212,175,119,.4);
+      border-radius: 9999px;
+      padding: .5rem 1.25rem;
+      cursor: pointer;
+      transition: background 300ms var(--ease-lux), color 300ms var(--ease-lux);
+    }
+    .menu-btn:hover { background: rgba(212,175,119,.15); color: var(--color-gold-light); }
+
+    .menu-overlay {
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(9, 9, 11, .97);
+      backdrop-filter: blur(20px);
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 6rem clamp(1.25rem, 5vw, 4rem) 2.5rem;
+      opacity: 0; pointer-events: none;
+      transition: opacity 400ms var(--ease-lux);
+      overflow-y: auto;
+    }
+    .menu-overlay.open { opacity: 1; pointer-events: auto; }
+    .menu-grid {
+      display: grid; grid-template-columns: 1fr; gap: 1rem 3rem;
+      max-width: 1200px; width: 100%; margin: auto 0;
+    }
+    @media (min-width: 768px) { .menu-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1024px) { .menu-grid { grid-template-columns: repeat(3, 1fr); } }
+    .menu-item {
+      display: flex; align-items: baseline; gap: .75rem;
+      text-decoration: none; color: var(--color-ivory);
+      padding: .5rem 0; border-bottom: 1px solid #ffffff12;
+      transition: color 300ms var(--ease-lux), transform 300ms var(--ease-lux);
+    }
+    .menu-item:hover { color: var(--color-gold); transform: translateX(6px); }
+
+    .hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      text-align: center;
+      padding: 6rem 1.25rem 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-orb {
+      position: absolute;
+      width: min(70vw, 680px); height: min(70vw, 680px);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(212,175,119,.24) 0%, rgba(140,109,63,.06) 50%, transparent 72%);
+      box-shadow: 0 0 80px 30px #ffc87826;
+      filter: blur(40px);
+      z-index: -1;
+      pointer-events: none;
+      animation: tok-zoom 6s ease-in-out infinite alternate;
+    }
+    .hero-title {
+      font-size: clamp(3rem, 11vw, 11.5rem);
+      text-shadow: 0 2px 40px #09090b99;
+      margin: 1.25rem 0;
+    }
+    .hero-title span { display: block; }
+    .hero-sub {
+      color: var(--color-mute);
+      max-width: 42rem;
+      margin-bottom: 2.25rem;
+    }
+    .hero-ctas { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; }
+    .hero-enter {
+      opacity: 0;
+      transform: translateY(24px);
+      animation: heroIn 700ms var(--ease-lux) forwards;
+    }
+    @keyframes heroIn {
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .hero-bottom {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .scroll-hint {
+      padding: 1rem 0;
+      color: var(--color-mute);
+      display: flex; align-items: center; gap: .55rem;
+      line-height: 1;
+    }
+    .scroll-hint > span { display: inline-flex; align-items: center; }
+    .scroll-arrow { animation: tok-hop 1.8s ease-in-out infinite; }
+    .scroll-arrow svg { display: block; }
+
+    .manifesto {
+      background: var(--color-obsidian-2);
+      padding: clamp(5rem, 12vw, 10rem) clamp(1.25rem, 5vw, 4rem);
+    }
+    .manifesto-inner { max-width: 1400px; margin: 0 auto; }
+    .manifesto-lines { margin-top: 2.5rem; display: flex; flex-direction: column; gap: 1.25rem; }
+    .manifesto-line {
+      font-size: clamp(2.5rem, 7.5vw, 7.5rem);
+      line-height: .92;
+      opacity: 0;
+      transform: translateY(32px);
+      transition: opacity 800ms var(--ease-lux), transform 800ms var(--ease-lux);
+    }
+    .manifesto-line.in-view { opacity: 1; transform: translateY(0); }
+    .manifesto-line:nth-child(2) { color: var(--color-gold); }
+
+    .collection {
+      padding: clamp(5rem, 12vw, 10rem) clamp(1.25rem, 4vw, 3rem);
+    }
+    .section-head {
+      max-width: 1500px; margin: 0 auto 4rem;
+    }
+    .section-title {
+      font-size: clamp(3rem, 9vw, 9rem);
+      line-height: .9;
+      margin: 1rem 0;
+    }
+    .section-intro { color: var(--color-mute); max-width: 40rem; }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+      max-width: 1500px;
+      margin: 0 auto;
+    }
+    @media (min-width: 768px) { .cards-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1024px) { .cards-grid { grid-template-columns: repeat(3, 1fr); } }
+
+    .larp-card {
+      padding: 1.75rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.5rem;
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 700ms var(--ease-lux), transform 700ms var(--ease-lux), box-shadow 700ms var(--ease-lux);
+      transition-delay: calc(var(--i, 0) * 60ms);
+    }
+    .larp-card.in-view { opacity: 1; transform: translateY(0); }
+    .larp-card.in-view:hover { transform: translateY(-4px); transition-delay: 0ms; }
+
+    .card-top {
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .card-num { color: var(--color-gold); }
+    .card-badge {
+      border: 1px solid rgba(212, 175, 119, .35);
+      color: var(--color-gold-light);
+      padding: .2rem .6rem;
+      border-radius: 9999px;
+      font-size: .65rem;
+    }
+    .card-art {
+      height: 112px;
+      border-radius: .75rem;
+      background: rgba(9, 9, 11, .55);
+      border: 1px solid #ffffff0a;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+    .card-title {
+      font-size: clamp(1.75rem, 2.4vw, 2.35rem);
+      color: var(--color-ivory);
+      margin: .35rem 0 .65rem;
+    }
+    .card-desc {
+      color: var(--color-mute);
+      font-size: .95rem;
+      line-height: 1.55;
+    }
+    .card-dl {
+      border-top: 1px solid #ffffff12;
+      padding-top: 1rem;
+      display: flex; flex-direction: column; gap: .55rem;
+    }
+    .dl-row {
+      display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;
+    }
+    .dl-row dt { color: var(--color-mute); }
+    .dl-row dd { color: var(--color-ivory); font-size: .875rem; text-align: right; }
+
+    .methods {
+      background: var(--color-obsidian-2);
+      padding: clamp(5rem, 10vw, 8rem) 0;
+    }
+    .methods .section-head { padding: 0 clamp(1.25rem, 4vw, 3rem); margin-bottom: 2.5rem; }
+    .methods-track {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      gap: 1.25rem;
+      padding: .5rem clamp(1.25rem, 4vw, 3rem) 1.5rem;
+      scrollbar-width: none;
+    }
+    .methods-track::-webkit-scrollbar { display: none; }
+    .method-card {
+      scroll-snap-align: start;
+      min-width: 290px;
+      max-width: 340px;
+      flex: 0 0 auto;
+      padding: 1.75rem;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 1.25rem;
+    }
+    .method-title { font-size: 1.75rem; margin: .5rem 0; }
+    .method-desc { color: var(--color-mute); font-size: .95rem; }
+    .method-perks {
+      list-style: none;
+      border-top: 1px solid #ffffff12;
+      padding-top: 1rem;
+      display: flex; flex-direction: column; gap: .4rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .75rem;
+      color: var(--color-ivory);
+    }
+    .method-perks li::before { content: "+ "; color: var(--color-gold); }
+
+    .final-cta {
+      min-height: 70vh;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      text-align: center;
+      padding: 6rem 1.25rem;
+      position: relative;
+    }
+    .final-title { font-size: clamp(3rem, 10vw, 9.5rem); margin-bottom: 1.25rem; }
+    .final-sub { color: var(--color-mute); max-width: 36rem; margin-bottom: 2.25rem; }
+
+    .site-footer {
+      background: var(--color-obsidian);
+      padding: 0 clamp(1.25rem, 4vw, 3rem) 3rem;
+    }
+    .footer-grid {
+      max-width: 1500px; margin: 0 auto;
+      padding: 4rem 0 3rem;
+      display: grid; grid-template-columns: 1fr; gap: 2.5rem;
+    }
+    @media (min-width: 768px) { .footer-grid { grid-template-columns: 1.5fr 2fr 1fr; } }
+    .footer-links {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: .5rem 1.5rem;
+      list-style: none; margin-top: 1rem;
+    }
+    .footer-info { list-style: none; margin-top: 1rem; display: flex; flex-direction: column; gap: .5rem; }
+    .footer-links a, .footer-info a {
+      color: var(--color-mute); text-decoration: none; font-size: .85rem;
+      transition: color 300ms var(--ease-lux);
+    }
+    .footer-links a:hover, .footer-info a:hover { color: var(--color-gold); }
+    .footer-bottom {
+      max-width: 1500px; margin: 0 auto;
+      padding-top: 2rem; border-top: 1px solid #ffffff12;
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem;
+      color: var(--color-mute);
+    }
+
+    .footer-credits {
+      max-width: 1500px; margin: 0 auto;
+      padding-top: 2rem; border-top: 1px solid #ffffff12;
+      display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 1rem;
+      color: var(--color-mute);
+    }
+    .footer-credits .credit-name {
+      font-family: 'Anton', sans-serif;
+      font-size: 1.1rem;
+      letter-spacing: .08em;
+      color: var(--color-gold);
+      text-transform: uppercase;
+    }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 120;
+      background: rgba(9, 9, 11, .88);
+      backdrop-filter: blur(16px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 1.25rem;
+      opacity: 0; pointer-events: none;
+      transition: opacity 350ms var(--ease-lux);
+    }
+    .modal-backdrop.open { opacity: 1; pointer-events: auto; }
+    .modal-box {
+      width: 100%; max-width: 680px; max-height: 90dvh; overflow-y: auto;
+      background: var(--color-obsidian-3);
+      padding: clamp(1.5rem, 4vw, 2.5rem);
+    }
+    .modal-header {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .sim-box {
+      background: var(--color-obsidian);
+      border: 1px solid rgba(212, 175, 119, .3);
+      border-radius: 1rem;
+      padding: 1.25rem;
+      margin-top: 1.5rem;
+    }
+    .sim-output {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .82rem;
+      color: var(--color-gold-light);
+      background: #111114;
+      border-radius: .65rem;
+      padding: 1rem;
+      min-height: 96px;
+      margin: 1rem 0;
+      white-space: pre-wrap;
+      line-height: 1.5;
+    }
+    .sim-controls { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+    .sim-input {
+      flex: 1; min-width: 180px;
+      background: var(--color-obsidian-2);
+      border: 1px solid #ffffff24;
+      border-radius: 9999px;
+      padding: .7rem 1.1rem;
+      color: var(--color-ivory);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .8rem;
+    }
+
+    @keyframes upd-spin { to { transform: rotate(360deg); } }
+    @keyframes tok-twinkle { 0%,100% { opacity:0; transform:scale(.4); } 50% { opacity:1; transform:scale(1); } }
+    @keyframes tok-bob { 0%,100% { transform:translateY(0) rotate(-4deg); } 50% { transform:translateY(-14%) rotate(5deg); } }
+    @keyframes tok-zoom { 0% { transform:scale(.92); } 100% { transform:scale(1.08); } }
+    @keyframes mom-blink { 0%,92%,100% { transform:scaleY(1); } 95% { transform:scaleY(.1); } }
+    @keyframes mom-float { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-6px); } }
+    @keyframes tok-progress { 0% { transform:scaleX(0); } 100% { transform:scaleX(1); } }
+    @keyframes tok-disc { to { transform:rotate(360deg); } }
+    @keyframes tok-shake { 0%,100% { transform:rotate(0); } 20% { transform:rotate(-6deg); } 40% { transform:rotate(6deg); } 60% { transform:rotate(-3deg); } 80% { transform:rotate(3deg); } }
+    @keyframes tok-hop { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-4px); } }
+    @keyframes tok-pump { 0%,100% { transform:scale(1); } 50% { transform:scale(1.35); } }
+
+    .anim-spin { transform-origin: center; animation: upd-spin 4s cubic-bezier(.5,.1,.5,.9) infinite; }
+    .anim-disc { transform-origin: center; animation: tok-disc 10s linear infinite; }
+    .anim-bob { transform-origin: center; animation: tok-bob 3s ease-in-out infinite; }
+    .anim-pump { transform-origin: center; animation: tok-pump 1.6s ease-in-out infinite; }
+    .anim-twinkle { transform-origin: center; animation: tok-twinkle 2s ease-in-out infinite; }
+    .anim-float { animation: mom-float 3.2s ease-in-out infinite; }
+    .anim-progress { transform-origin: left; animation: tok-progress 2.4s ease-out infinite alternate; }
+    .anim-blink { transform-box: fill-box; transform-origin: 50%; animation: mom-blink 4.5s infinite; }
+    .larp-card:hover .anim-shake-hover { transform-origin: center; animation: tok-shake 1.5s ease-in-out infinite; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .cursor-ring { display: none !important; }
+      .hero-enter, .manifesto-line, .larp-card { opacity: 1 !important; transform: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-grain">
+  <a href="#main" class="skip-link">SKIP TO CONTENT</a>
+
+  <header class="site-header">
+    <a href="#" class="logo">VIBE<span>CODE</span></a>
+    <button type="button" class="menu-btn micro" id="menuToggle" aria-expanded="false" aria-controls="menuOverlay">MENU</button>
+  </header>
+
+  <nav class="menu-overlay" id="menuOverlay" aria-label="Full navigation">
+    <div class="eyebrow">SELECT A PROMPT</div>
+    <div class="menu-grid" id="menuGrid"></div>
+  </nav>
+
+  <main id="main">
+    <section class="hero glow-gold always-glow">
+      <div class="hero-orb"></div>
+      <h1 class="display hero-title">
+        <span class="hero-enter" style="animation-delay: 80ms;">YOU PROMPT.</span>
+        <span class="hero-enter" style="animation-delay: 160ms;">IT SHIPS.</span>
+      </h1>
+      <p class="hero-sub hero-enter" style="animation-delay: 240ms;">
+        Twelve stages of building a B2B SaaS product by describing it — landing page, auth, dashboards, billing, that AI tab — for founders with a Stripe key and no intention of reading the code they just generated.
+      </p>
+      <div class="hero-ctas hero-enter" style="animation-delay: 320ms;">
+        <button type="button" class="btn-primary" id="randomLarpBtn">START A SESSION</button>
+        <a href="#collection" class="btn-secondary">EXPLORE THE FLOW</a>
+      </div>
+      <div class="hero-bottom">
+        <div class="hairline"></div>
+        <div class="scroll-hint micro">
+          <span>SCROLL</span>
+          <span class="scroll-arrow" aria-hidden="true">
+            <svg width="11" height="14" viewBox="0 0 11 14" fill="none"><path d="M5.5 1v11.4M1.2 8.4 5.5 12.7l4.3-4.3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <section class="manifesto">
+      <div class="manifesto-inner">
+        <p class="eyebrow">THE MANIFEST</p>
+        <div class="manifesto-lines">
+          <p class="display manifesto-line">WE DON'T WRITE THE PRODUCT.</p>
+          <p class="display manifesto-line">WE DESCRIBE THE PRODUCT.</p>
+          <p class="display manifesto-line">EVERY LANDING PAGE, WEBHOOK AND BILLING EDGE CASE IS GENERATED IN ONE SENTENCE AND SHIPPED BEFORE LUNCH.</p>
+          <p class="display manifesto-line">YOU BRING THE ROADMAP. WE BRING THE CHANGELOG.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="collection" id="collection">
+      <div class="section-head">
+        <p class="eyebrow">THE COLLECTION</p>
+        <h2 class="display section-title">TWELVE RELEASES. NO SPECS.</h2>
+        <p class="section-intro">Landing pages, dashboards, auth, billing, webhooks, the AI tab nobody asked for — prompt-driven development is not a mood, and it is certainly not relaxing. It is a shipping strategy for B2B SaaS. Each artifact below reached production without a human reading the function it added.</p>
+      </div>
+      <div class="cards-grid" id="cardsGrid"></div>
+    </section>
+
+    <section class="methods">
+      <div class="section-head">
+        <p class="eyebrow">SIGNATURE TECHNIQUES</p>
+        <h2 class="display section-title">HOW IT SHIPS.</h2>
+      </div>
+      <div class="methods-track" id="methodsTrack"></div>
+    </section>
+
+    <section class="final-cta glow-gold always-glow">
+      <h2 class="display final-title">YOUR TURN TO SHIP.</h2>
+      <p class="final-sub">Describe the feature. Accept the diff. Never open the file again. Tell no one the roadmap was one sentence (it was).</p>
+      <div class="hero-ctas">
+        <button type="button" class="btn-primary" id="finalRandomBtn">GENERATE A MERGE</button>
+        <a href="#collection" class="btn-secondary">ALL TWELVE</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="hairline"></div>
+    <div class="footer-grid">
+      <div>
+        <a href="#" class="logo">VIBE<span>CODE</span></a>
+        <p class="card-desc" style="margin-top: .75rem; max-width: 22rem;">B2B SaaS described in natural language and shipped in less time than it takes to read the billing logic.</p>
+      </div>
+      <div>
+        <p class="eyebrow">THE 12 PROMPTS</p>
+        <ul class="footer-links" id="footerLinks"></ul>
+      </div>
+      <div>
+        <p class="eyebrow">PROJECT STATUS</p>
+        <ul class="footer-info">
+          <li><a href="#collection">Diff Reviewed (0 lines)</a></li>
+          <li><a href="#collection">MRR (Projected)</a></li>
+          <li><a href="#collection">Uptime (Localhost)</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-credits micro">
+      <span>CREDITS // SITE, COPY &amp; MOTION</span>
+      <span class="credit-name">Akostam</span>
+    </div>
+  </footer>
+
+  <div class="modal-backdrop" id="larpModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="glass modal-box">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow" id="modalEyebrow">PROMPT 01</p>
+          <h3 class="display card-title" id="modalTitle" style="font-size: 2.5rem; margin-top: .4rem;">TITLE</h3>
+        </div>
+        <button type="button" class="menu-btn micro" id="closeModalBtn" aria-label="Close modal">CLOSE ✕</button>
+      </div>
+      <p class="card-desc" id="modalDesc"></p>
+      <div class="sim-box">
+        <p class="micro" style="color: var(--color-gold);" id="simPromptLabel">INTERACTIVE SIMULATION</p>
+        <div class="sim-output" id="simOutput">Awaiting a one-sentence description...</div>
+        <div class="sim-controls">
+          <input type="text" class="sim-input" id="simInput" placeholder="Describe the feature..." aria-label="Simulation input">
+          <button type="button" class="btn-primary" id="simRunBtn">RUN</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const LARPS = [
+      {
+        num: "01", badge: "MERGED", eyebrow: "WHO WROTE THE BILLING LOGIC?", title: "THE UNREAD BILLING",
+        desc: "Four hundred lines of subscription handling described in one sentence: plan upgrades, proration, dunning emails and a free trial that never actually expires.",
+        meta: [["Lines Read", "0 of 412"], ["Reviewer", "The CI Badge"], ["Failed Charges", "Silently Ignored"]],
+        cta: "OPEN THE INVOICE",
+        simPrompt: "PASTE A WEBHOOK EVENT YOU NEVER READ:",
+        simPlaceholder: "invoice.payment_failed",
+        simRun: (val) => `> Handling event: ${val || 'invoice.payment_failed'}\n> Branch taken: catch (e) {}\n> Customer status: active, unpaid, still logging in\n> Read by humans: 0\n> Retry policy: hope`,
+        svg: `<svg width="200" height="90" viewBox="0 0 200 90" role="img" aria-label="Invoice lines, one of them highlighted"><rect x="48" y="14" width="104" height="62" rx="6" fill="none" stroke="#8c6d3f"/><rect x="60" y="26" width="60" height="6" rx="3" fill="#8c6d3f"/><rect x="60" y="40" width="80" height="6" rx="3" fill="#d4af77" class="anim-progress"/><rect x="60" y="54" width="44" height="6" rx="3" fill="#8c6d3f"/><rect x="60" y="66" width="70" height="4" rx="2" fill="#f1ddb0" opacity=".5"/></svg>`
+      },
+      {
+        num: "02", badge: "MVP-READY", eyebrow: "WHERE IS THE PRODUCT HOSTED?", title: "LOCALHOST SAAS",
+        desc: "A complete B2B platform that has only ever run on one laptop, against one local database file, with an env file nobody has opened since March.",
+        meta: [["Environments", "1 (That Laptop)"], ["Database", "app.db (On Disk)"], ["Uptime", "Until Lid Closes"]],
+        cta: "DEPLOY THE MVP",
+        simPrompt: "RUN THE PRODUCTION BUILD:",
+        simPlaceholder: "npm run build",
+        simRun: (val) => `> $ ${val || 'npm run build'}\n> compiled successfully in 12.4s\n> $ npm start\n> Error: DATABASE_URL is not defined\n> It has never been defined.`,
+        svg: `<svg width="200" height="90" viewBox="0 0 200 90" role="img" aria-label="Terminal window with a cursor"><rect x="35" y="14" width="130" height="62" rx="8" fill="none" stroke="#d4af77" stroke-width="1.2"/><path d="M47 32 L58 40 L47 48" fill="none" stroke="#f1ddb0" stroke-width="1.5"/><rect x="64" y="38" width="52" height="4" rx="2" fill="#8c6d3f"/><rect x="47" y="58" width="26" height="6" rx="3" fill="#d4af77" class="anim-twinkle"/></svg>`
+      },
+      {
+        num: "03", badge: "100% COVERAGE", eyebrow: "WHAT DO THE TESTS PROVE?", title: "THE SELF-REFERENTIAL SPEC",
+        desc: "Twelve tests, all green, all asserting that the function returns the exact object the model wrote into it minutes earlier. The suite now verifies the model against itself.",
+        meta: [["Coverage", "100 %"], ["Assertions", "4 (All True)"], ["Edge Cases", "Untested"]],
+        cta: "RUN THE SUITE",
+        simPrompt: "INSPECT THE TEST THAT PASSED:",
+        simPlaceholder: "billing.test.js",
+        simRun: (val) => `> PASS  src/${(val || 'billing').replace(/\s+/g, '_')}.test.js\n> expect(fn()).resolves.toBeTruthy()\n> Coverage: 100% of lines, 0% of behaviour\n> Mutants survived: 47 / 47\n> Status: confident`,
+        svg: `<svg width="200" height="90" viewBox="0 0 200 90" role="img" aria-label="Checkmarks beside test bars"><circle cx="52" cy="26" r="7" fill="none" stroke="#d4af77"/><path d="M48 26 L51 29 L57 22" fill="none" stroke="#f1ddb0" stroke-width="1.6"/><rect x="68" y="21" width="88" height="9" rx="4" fill="#8c6d3f"/><circle cx="52" cy="48" r="7" fill="none" stroke="#d4af77"/><path d="M48 48 L51 51 L57 44" fill="none" stroke="#f1ddb0" stroke-width="1.6"/><rect x="68" y="43" width="64" height="9" rx="4" fill="#8c6d3f"/><circle cx="52" cy="70" r="7" fill="none" stroke="#d4af77" class="anim-pump"/><rect x="68" y="65" width="104" height="9" rx="4" fill="#d4af77"/></svg>`
+      },
+      {
+        num: "04", badge: "AGENTIC", eyebrow: "HOW MANY AGENTS ON THIS TICKET?", title: "THE MUTUAL REBASE",
+        desc: "Three coding agents assigned to the same checkout flow, each convinced it is alone in the repository, all resolving conflicts in ways that happen to compile.",
+        meta: [["Agents", "3 (Unaware)"], ["Conflicts", "Auto-accepted"], ["Blame", "Distributed"]],
+        cta: "ASSIGN THE WORK",
+        simPrompt: "GIVE ALL THREE AGENTS THE SAME TASK:",
+        simPlaceholder: "Refactor the checkout flow",
+        simRun: (val) => `> Task: "${val || 'Refactor the checkout flow'}"\n> Agent A: rewriting checkout.js (1,940 lines)\n> Agent B: rewriting checkout.js (2,100 lines)\n> Agent C: deleting checkout.js (cleanup)\n> Merge: 61 conflicts, 0 read, 0 failing\n> Please run git reset --hard yourself.`,
+        svg: `<svg width="200" height="90" viewBox="0 0 200 90" role="img" aria-label="Three orbiting agent nodes"><circle cx="100" cy="45" r="30" fill="none" stroke="#d4af77" stroke-dasharray="4 4" class="anim-disc"/><circle cx="100" cy="45" r="6" fill="#f1ddb0"/><circle cx="100" cy="15" r="4" fill="#d4af77"/><circle cx="126" cy="60" r="4" fill="#8c6d3f"/><circle cx="74" cy="60" r="4" fill="#8c6d3f"/></svg>`
+      },
+      {
+        num: "05", badge: "SHIPPED FRIDAY", eyebrow: "WHAT IS THE ARCHITECTURE?", title: "THE ONE-FILE SAAS",
+        desc: "A single index.js containing the API, the auth, the billing, the email templates and the marketing page, held together by thirty-eight route handlers and no folders.",
+        meta: [["Files", "1"], ["Endpoints", "38"], ["Structure", "Chronological"]],
+        cta: "LIST THE ROUTES",
+        simPrompt: "GREP ALL ROUTE HANDLERS:",
+        simPlaceholder: "app.post",
+        simRun: (val) => `> grep -n "${val || 'app.post'}" index.js\n> 41: app.post('/api/auth')\n> 412: app.post('/api/billing')\n> 908: app.post('/api/billing2')\n> 2310: app.post('/api/billing/final')\n> 2904: app.get('/')\n> Total: 38 endpoints, 1 file, 0 folders`,
+        svg: `<svg width="200" height="90" viewBox="0 0 200 90" role="img" aria-label="One tall file block with endpoint rows"><rect x="42" y="14" width="108" height="8" rx="4" fill="#8c6d3f"/><rect x="42" y="28" width="92" height="8" rx="4" fill="#8c6d3f"/><rect x="42" y="42" width="116" height="8" rx="4" fill="#d4af77"/><rect x="42" y="56" width="74" height="8" rx="4" fill="#8c6d3f"/><rect x="160" y="42" width="6" height="8" rx="3" fill="#f1ddb0" class="anim-pump"/></svg>`
+      },
+      {
+        num: "06", badge: "IN PROD", eyebrow: "WHY DOES CHECKOUT SILENTLY FAIL?", title: "THE LOAD-BEARING TRY",
+        desc: "A try/catch with an empty catch block, labelled '// required', guarding the checkout flow that has been dropping enterprise payments since Tuesday afternoon.",
+        meta: [["Errors Swallowed", "2,418"], ["The Comment", "// required"], ["Fix Date", "TBD"]],
+        cta: "ADD LOGGING",
+        simPrompt: "PASTE THE ERROR YOU HAVE:",
+        simPlaceholder: "Uncaught (in promise)",
+        simRun: (val) => `> try { charge(customer) } catch (e) {}\n> Last known error: ${val || '(none logged)'}\n> Failed charges since Tuesday: 2,418\n> Monitoring: not installed\n> Suggestion: wrap it in another try.`,
+        svg: `<svg width="200" height="90" viewBox="0 0 200 90" role="img" aria-label="Hollow shield guarding an empty box"><path d="M100 14 L134 28 V48 C134 64 118 74 100 78 C82 74 66 64 66 48 V28 Z" fill="none" stroke="#d4af77" stroke-width="1.5" class="anim-float"/><rect x="92" y="38" width="16" height="12" rx="3" fill="none" stroke="#f1ddb0" stroke-opacity=".6"/></svg>`
+      },
+      {
+        num: "07", badge: "SERIES A", eyebrow: "WHO OWNS THE CODEBASE?", title: "PROMPT OWNERSHIP",
+        desc: "A repository with a full contributor graph, a polished README and exactly one real author: an eighty-nine character product description typed once, on a Thursday.",
+        meta: [["Commits", "940"], ["Written By Hand", "README.md"], ["Investor Deck", "Unrelated"]],
+        cta: "WRITE THE COMMIT MESSAGE",
+        simPrompt: "ENTER THE FIRST LINE OF THE DIFF:",
+        simPlaceholder: "removed everything, added everything",
+        simRun: (val) => `> ${val || '940 files changed, 12,004 insertions(+), 11,998 deletions(-)'}\n> Suggested message: "chore: minor cleanup"\n> Alternatives: "feat: improvements", "wip: do not merge"\n> Co-authored-by: a description field\n> Committed.`,
+        svg: `<svg width="200" height="90" viewBox="0 0 200 90" role="img" aria-label="Commit graph with branches"><path d="M40 62 H78 L98 42 H160" fill="none" stroke="#d4af77" stroke-width="1.4"/><path d="M78 62 L98 76 H150" fill="none" stroke="#8c6d3f" stroke-width="1.4"/><circle cx="78" cy="62" r="5" fill="#f1ddb0" class="anim-pump"/><circle cx="120" cy="42" r="4" fill="#d4af77"/><circle cx="120" cy="76" r="4" fill="#8c6d3f"/></svg>`
+      },
+      {
+        num: "08", badge: "98% SAFE", eyebrow: "IS THE DASHBOARD SECURE?", title: "THE CONFIDENT KEY",
+        desc: "A production API key pasted into a client component, followed by a helpful model reply explaining that keys belong on the server and that this version is much safer.",
+        meta: [["Key Location", "public/env.js"], ["Rotation", "Spiritual"], ["Model Advice", "Excellent"]],
+        cta: "SCAN THE REPO",
+        simPrompt: "PASTE A SUSPICIOUS FILE:",
+        simPlaceholder: "src/config.js",
+        simRun: (val) => `> Scanning: ${val || 'src/config.js'}\n> Finding: secret shipped in the client bundle (line 4)\n> Model recommendation: move it to the server (ignored)\n> Second pass: key moved to config.js (also client)\n> Remediation: rotated the model, not the key.`,
+        svg: `<svg width="200" height="90" viewBox="0 0 200 90" role="img" aria-label="Key with a circular bow"><circle cx="78" cy="45" r="16" fill="none" stroke="#d4af77" stroke-width="1.6"/><circle cx="78" cy="45" r="5" fill="#f1ddb0" class="anim-twinkle"/><path d="M94 45 H146 M132 45 V58 M120 45 V55" stroke="#d4af77" stroke-width="1.6" fill="none"/></svg>`
+      },
+      {
+        num: "09", badge: "REAL-TIME", eyebrow: "IS THE AI FEATURE LIVE?", title: "THE SILENT STREAM",
+        desc: "An 'AI assistant' tab whose streaming loader is so convincing that no customer has noticed the backend returns the same paragraph it returned on Monday morning.",
+        meta: [["Latency", "0.03s (Hardcoded)"], ["Answers", "1 (Reused)"], ["Seats Sold", "1,204"]],
+        cta: "ASK IT SOMETHING",
+        simPrompt: "TYPE ANY QUESTION:",
+        simPlaceholder: "Summarize this quarter's pipeline",
+        simRun: (val) => `> Streaming answer to: "${val || 'Summarize this quarter’s pipeline'}"\n> "Great question! I'm here to help with that."\n> [identical paragraph, request #2,148]\n> Latency: 30ms (nothing was generated)\n> Status: shipped`,
+        svg: `<svg width="200" height="90" viewBox="0 0 200 90" role="img" aria-label="Waveform of a fixed answer"><path d="M40 45 q8 -18 16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0" fill="none" stroke="#d4af77" stroke-width="1.6" class="anim-progress"/><line x1="40" y1="66" x2="164" y2="66" stroke="#8c6d3f"/></svg>`
+      },
+      {
+        num: "10", badge: "NO REPRO", eyebrow: "WHY DO THEY LEAVE AT STEP 3?", title: "THE UNREPRODUCED CHURN",
+        desc: "A drop-off reported nine times, reproduced zero times, and closed as 'cannot reproduce' after the model rewrote the three hundred lines around the onboarding form.",
+        meta: [["Reports", "9"], ["Reproduced", "0"], ["Surrounding Code", "312 Lines"]],
+        cta: "TRY TO REPRODUCE",
+        simPrompt: "DESCRIBE THE STEPS:",
+        simPlaceholder: "1. sign up, 2. step 3 ...",
+        simRun: (val) => `> Steps: ${val || '1. sign up  2. reach step 3'}\n> Result: works here\n> git log -1: "fix: misc"\n> Diff: 312 lines, unrelated\n> Issue closed as: stale`,
+        svg: `<svg width="200" height="90" viewBox="0 0 200 90" role="img" aria-label="Faint ghost shape with a dot"><path d="M78 62 V42 a22 22 0 0 1 44 0 v20 l-8 -6 -8 6 -8 -6 -8 6 -8 -6 z" fill="none" stroke="#8c6d3f" stroke-width="1.4" stroke-dasharray="4 4"/><circle cx="93" cy="42" r="2.5" fill="#f1ddb0"/><circle cx="107" cy="42" r="2.5" fill="#f1ddb0"/></svg>`
+      },
+      {
+        num: "11", badge: "ON-CALL", eyebrow: "WHAT BROKE PRODUCTION?", title: "THE 2 AM MIGRATION",
+        desc: "The moment a prompt-generated migration meets a customer table whose column has been spelled 'status_satus' since 2021 and which three integrations quietly depend on.",
+        meta: [["Migration", "Auto-generated"], ["Backups", "Assumed"], ["Rollback", "Ctrl+Z"]],
+        cta: "RUN THE MIGRATION",
+        simPrompt: "ENTER THE MIGRATION NAME:",
+        simPlaceholder: "add_status_column",
+        simRun: (val) => `> Running 2026_${(val || 'add_status_column').replace(/\s+/g, '_').toLowerCase()}.sql\n> ALTER TABLE customers ADD COLUMN status_satus2 TEXT;\n> ERROR 1060: duplicate column name\n> Reverting with: git checkout .\n> Data loss: "minimal"`,
+        svg: `<svg width="200" height="90" viewBox="0 0 200 90" role="img" aria-label="Broken downward arrow"><path d="M100 16 V58" stroke="#d4af77" stroke-width="1.6"/><path d="M86 46 L100 60 L114 46" fill="none" stroke="#d4af77" stroke-width="1.6"/><path d="M78 72 L92 64 M108 64 L122 72" stroke="#8c6d3f" stroke-width="1.6" class="anim-shake-hover"/></svg>`
+      },
+      {
+        num: "12", badge: "SERIES B", eyebrow: "HOW DOES THE TEAM SCALE?", title: "INFINITE CONTEXT",
+        desc: "A product maintained by pasting the entire repository into the context window every morning and trusting it to remember the architecture, the conventions and the pricing rules.",
+        meta: [["Context", "1,000,000 Tokens"], ["Memory", "Until Compaction"], ["Source of Truth", "The Chat Log"]],
+        cta: "COMPACT THE HISTORY",
+        simPrompt: "ENTER CURRENT CONTEXT (K TOKENS):",
+        simPlaceholder: "e.g. 842",
+        simRun: (val) => {
+          const k = parseInt(val, 10) || 842;
+          const lost = Math.round(k * 0.4);
+          return `> Context: ${k}K tokens\n> Compacting conversation...\n> Summary: "A B2B SaaS with users, billing and an AI tab."\n> Discarded: naming conventions, error handling, ${lost}K lines of intent\n> Continue?`;
+        },
+        svg: `<svg width="200" height="90" viewBox="0 0 200 90" role="img" aria-label="Nested context boxes"><rect x="38" y="14" width="124" height="62" rx="8" fill="none" stroke="#8c6d3f"/><rect x="54" y="26" width="92" height="38" rx="6" fill="none" stroke="#d4af77" stroke-opacity=".7"/><rect x="72" y="37" width="56" height="16" rx="4" fill="none" stroke="#f1ddb0" stroke-opacity=".7" class="anim-bob"/></svg>`
+      }
+    ];
+
+    const METHODS = [
+      { num: "No. 01", title: "THE CONFIDENT MERGE", desc: "Approve the pull request before the status check finishes spinning. The spinner is the review.", perks: ["Zero diff reading", "Instant shipping", "Regret deferred"] },
+      { num: "No. 02", title: "THE HERO SECTION PIVOT", desc: "When the product slips a quarter, redesign the landing page headline and ship it the same evening.", perks: ["Feels like progress", "Two hours", "Same product"] },
+      { num: "No. 03", title: "THE PRICING MIRAGE", desc: "Three plans, each more enterprise than the last, and every button opens a mail client.", perks: ["Enterprise aura", "Zero billing code", "Live today"] },
+      { num: "No. 04", title: "THE SEEDED DEMO", desc: "Replace onboarding with a pre-filled workspace generated five minutes before the customer call.", perks: ["Demo-ready", "Hides emptiness", "No migrations"] },
+      { num: "No. 05", title: "THE POLITE OVERRIDE", desc: "When the model flags a security issue in the billing flow, thank it warmly and merge anyway.", perks: ["Keeps momentum", "Silences doubt", "Costs 4,000 tokens"] },
+      { num: "No. 06", title: "THE EMPTY CATCH", desc: "Wrap the failure, annotate it '// required', and continue as though the webhook arrived.", perks: ["Zero crashes", "Zero logs", "Zero clues"] }
+    ];
+
+    const cardsGrid = document.getElementById("cardsGrid");
+    const menuGrid = document.getElementById("menuGrid");
+    const footerLinks = document.getElementById("footerLinks");
+
+    LARPS.forEach((item, idx) => {
+      const card = document.createElement("article");
+      card.className = "glass glow-gold larp-card";
+      card.id = `larp-${item.num}`;
+      card.style.setProperty("--i", idx % 3);
+      card.innerHTML = `
+        <div>
+          <div class="card-top">
+            <span class="micro card-num">${item.num}</span>
+            <span class="micro card-badge">${item.badge}</span>
+          </div>
+          <div class="card-art" style="margin: 1.1rem 0;">${item.svg}</div>
+          <p class="eyebrow">${item.eyebrow}</p>
+          <h3 class="display card-title">${item.title}</h3>
+          <p class="card-desc">${item.desc}</p>
+        </div>
+        <div>
+          <dl class="card-dl">
+            ${item.meta.map(([k, v]) => `<div class="dl-row"><dt class="micro">${k}</dt><dd>${v}</dd></div>`).join("")}
+          </dl>
+          <div style="margin-top: 1.25rem;">
+            <button type="button" class="link-arrow" data-open-larp="${idx}">${item.cta} <span>→</span></button>
+          </div>
+        </div>
+      `;
+      cardsGrid.appendChild(card);
+
+      const mLink = document.createElement("a");
+      mLink.href = `#larp-${item.num}`;
+      mLink.className = "menu-item";
+      mLink.innerHTML = `<span class="micro" style="color:var(--color-gold)">${item.num}</span><span class="display" style="font-size:1.35rem">${item.title}</span>`;
+      mLink.addEventListener("click", () => toggleMenu(false));
+      menuGrid.appendChild(mLink);
+
+      const fLi = document.createElement("li");
+      fLi.innerHTML = `<a href="#larp-${item.num}">${item.num}. ${item.title}</a>`;
+      footerLinks.appendChild(fLi);
+    });
+
+    const methodsTrack = document.getElementById("methodsTrack");
+    METHODS.forEach((m) => {
+      const el = document.createElement("article");
+      el.className = "glass glow-gold method-card";
+      el.innerHTML = `
+        <div>
+          <span class="micro" style="color:var(--color-gold)">${m.num}</span>
+          <h3 class="display method-title">${m.title}</h3>
+          <p class="method-desc">${m.desc}</p>
+        </div>
+        <ul class="method-perks">
+          ${m.perks.map(p => `<li>${p}</li>`).join("")}
+        </ul>
+      `;
+      methodsTrack.appendChild(el);
+    });
+
+    const menuToggle = document.getElementById("menuToggle");
+    const menuOverlay = document.getElementById("menuOverlay");
+    function toggleMenu(force) {
+      const isOpen = typeof force === "boolean" ? force : !menuOverlay.classList.contains("open");
+      menuOverlay.classList.toggle("open", isOpen);
+      menuToggle.textContent = isOpen ? "CLOSE" : "MENU";
+      menuToggle.setAttribute("aria-expanded", String(isOpen));
+    }
+    menuToggle.addEventListener("click", () => toggleMenu());
+
+    const modal = document.getElementById("larpModal");
+    const modalEyebrow = document.getElementById("modalEyebrow");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalDesc = document.getElementById("modalDesc");
+    const simPromptLabel = document.getElementById("simPromptLabel");
+    const simOutput = document.getElementById("simOutput");
+    const simInput = document.getElementById("simInput");
+    const simRunBtn = document.getElementById("simRunBtn");
+    let activeLarp = LARPS[0];
+
+    function openModal(index) {
+      activeLarp = LARPS[index];
+      modalEyebrow.textContent = `PROMPT ${activeLarp.num} // ${activeLarp.badge}`;
+      modalTitle.textContent = activeLarp.title;
+      modalDesc.textContent = activeLarp.desc;
+      simPromptLabel.textContent = activeLarp.simPrompt;
+      simInput.value = "";
+      simInput.placeholder = activeLarp.simPlaceholder;
+      simOutput.textContent = activeLarp.simRun("");
+      modal.classList.add("open");
+      simInput.focus();
+    }
+
+    function closeModal() {
+      modal.classList.remove("open");
+    }
+
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-open-larp]");
+      if (btn) openModal(Number(btn.dataset.openLarp));
+      if (e.target === modal) closeModal();
+    });
+    document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeModal();
+        toggleMenu(false);
+      }
+    });
+
+    simRunBtn.addEventListener("click", () => {
+      simOutput.textContent = activeLarp.simRun(simInput.value);
+    });
+    simInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") simOutput.textContent = activeLarp.simRun(simInput.value);
+    });
+
+    document.getElementById("randomLarpBtn").addEventListener("click", () => {
+      openModal(Math.floor(Math.random() * LARPS.length));
+    });
+    document.getElementById("finalRandomBtn").addEventListener("click", () => {
+      openModal(Math.floor(Math.random() * LARPS.length));
+    });
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("in-view");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15, rootMargin: "100px" });
+
+    document.querySelectorAll(".manifesto-line, .larp-card").forEach((el) => observer.observe(el));
+
+    const fine = matchMedia("(pointer: fine) and (min-width: 768px) and (prefers-reduced-motion: no-preference)");
+    if (fine.matches) {
+      const dot = document.createElement("div");
+      dot.className = "cursor-ring";
+      document.body.appendChild(dot);
+
+      let tx = -100, ty = -100;
+      let x = -100, y = -100;
+      let vx = 0, vy = 0;
+      let size = 22, vSize = 0;
+      let hovering = false, visible = false;
+
+      const k = 500, c = 40, m = 0.4;
+      const kSize = 300, cSize = 25;
+
+      window.addEventListener("pointermove", (e) => {
+        tx = e.clientX;
+        ty = e.clientY;
+        visible = true;
+        hovering = !!e.target.closest("a, button, [role=button], input, select, textarea, [data-cursor]");
+      }, { passive: true });
+
+      document.documentElement.addEventListener("pointerleave", () => { visible = false; });
+
+      let last = performance.now();
+      function tick(now) {
+        const dt = Math.min((now - last) / 1000, 0.05);
+        last = now;
+
+        const fx = -k * (x - tx) - c * vx;
+        const fy = -k * (y - ty) - c * vy;
+        vx += (fx / m) * dt;
+        vy += (fy / m) * dt;
+        x += vx * dt;
+        y += vy * dt;
+
+        const targetSize = hovering ? 56 : 22;
+        const fSize = -kSize * (size - targetSize) - cSize * vSize;
+        vSize += (fSize / m) * dt;
+        size += vSize * dt;
+
+        dot.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+        dot.style.width = size + "px";
+        dot.style.height = size + "px";
+        dot.style.opacity = visible ? "1" : "0";
+        dot.style.background = hovering ? "rgba(212,175,119,0.18)" : "transparent";
+
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+  </script>
+</body>
+</html>
